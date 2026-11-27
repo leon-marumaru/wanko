@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>わんこ記録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{
+  --bg:#F1F6EA; --dots:#E1EBD3; --surface:#FFFFFF; --ink:#2B2B33; --muted:#6E6A73; --line:#E6E2D9;
+  --outline:#2B2B33; --primary:#FF8FA0; --on:#2B2B33;
+  --meal:#EFA65E; --water:#7CC6F0; --pee:#FFD95A; --poo:#B07A4E;
+  --dog:#3D424F; --dog-dark:#2A2E37; --tan:#C8955A;
+  --chat:#8CABD9; --bubble:#FFFFFF;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1D2027; --dots:#252A33; --surface:#2B303A; --ink:#F4EFE6; --muted:#B3ACA2; --line:#3A404C;
+    --outline:#0E1014; --dog:#545B6B; --dog-dark:#404652; --chat:#22364D; --bubble:#353B47;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; color:var(--ink); background-color:var(--bg);
+  background-image:radial-gradient(var(--dots) 2.2px,transparent 2.7px); background-size:22px 22px;
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;
+  font-weight:700; line-height:1.6; -webkit-text-size-adjust:100%;
+}
+.pop{font-family:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif; font-weight:400}
+.app{max-width:440px; margin:0 auto; padding:14px 16px 48px}
+button{font:inherit; color:inherit}
+:focus-visible{outline:3px dashed var(--outline); outline-offset:3px}
+.card{background:var(--surface); border:2.5px solid var(--outline); border-radius:24px; box-shadow:0 4px 0 var(--outline)}
+
+header{display:flex; align-items:center; gap:8px; margin-bottom:14px}
+.dog{width:84px; height:auto; flex:none}
+.dogname{background:none; border:0; padding:0; cursor:pointer; font-size:1.55rem; line-height:1.2; text-align:left}
+.dogname small{font-size:.8rem; color:var(--muted); margin-left:4px; font-family:"Zen Maru Gothic",sans-serif}
+.hright{margin-left:auto; text-align:right; font-size:.85rem; color:var(--muted)}
+.sync{display:block; font-size:.75rem; color:var(--ink)}
+
+.hero{padding:10px 10px 12px; margin-bottom:18px}
+.dial{width:100%; max-width:300px; height:auto; display:block; margin:0 auto}
+.dial .track{fill:none; stroke:var(--line); stroke-width:2}
+.dial .hour{fill:var(--muted); font-size:11px; text-anchor:middle; dominant-baseline:middle}
+.dial .lbl{fill:var(--muted); font-size:13px; text-anchor:middle}
+.dial .big{fill:var(--ink); font-size:40px; font-family:"Mochiy Pop One",sans-serif}
+.dial .unit{fill:var(--ink); font-size:15px}
+.dial .sub{fill:var(--muted); font-size:12px; text-anchor:middle}
+.dial .hand{stroke:var(--outline); stroke-width:3; stroke-linecap:round}
+.dial .dot{stroke:var(--outline); stroke-width:2}
+.lasts{display:flex; justify-content:center; gap:16px; font-size:.88rem; color:var(--muted); flex-wrap:wrap; margin-top:2px}
+.lasts span{display:inline-flex; align-items:center; gap:6px}
+.sw{width:11px; height:11px; border-radius:50%; display:inline-block; flex:none; border:2px solid var(--outline)}
+
+h2.sec{font-size:1.05rem; margin:0 0 6px}
+.me{display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); margin-bottom:10px}
+.av{width:24px; height:24px; border-radius:50%; border:2px solid var(--outline); display:inline-grid; place-items:center; font-size:.72rem; color:var(--on); flex:none; overflow:hidden; background:var(--pee)}
+.av img{width:100%; height:100%; object-fit:cover; display:block}
+
+.rec{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:24px}
+.rec button{
+  border:2.5px solid var(--outline); border-radius:22px; padding:12px 2px 9px; cursor:pointer;
+  background:var(--c); color:var(--on); display:flex; flex-direction:column; align-items:center; gap:3px;
+  box-shadow:0 5px 0 var(--outline); font-size:.9rem; transition:transform .08s ease, box-shadow .08s ease;
+}
+.rec button:active{transform:translateY(4px); box-shadow:0 1px 0 var(--outline)}
+.rec .em{font-size:1.8rem; line-height:1}
+
+.tabs{display:flex; gap:6px; margin-bottom:14px}
+.tabs button{flex:1; background:var(--surface); border:2px solid var(--outline); border-radius:999px; padding:7px 0; cursor:pointer; color:var(--muted); font-size:.85rem}
+.tabs button[aria-selected="true"]{background:var(--pee); color:var(--on); box-shadow:0 3px 0 var(--outline)}
+
+.panel{padding:6px 14px 12px}
+.tl{list-style:none; margin:0; padding:0}
+.tl li+li{border-top:2px dotted var(--line)}
+.tl button{width:100%; display:grid; grid-template-columns:3.4em 1fr auto; align-items:center; gap:10px; background:none; border:0; padding:11px 2px; text-align:left; cursor:pointer}
+.tl time{font-variant-numeric:tabular-nums}
+.tl .what{display:flex; align-items:center; gap:8px}
+.tl .by{color:var(--muted); font-size:.85rem; display:inline-flex; align-items:center; gap:6px; max-width:9em; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.empty{color:var(--muted); text-align:center; padding:22px 8px; font-weight:500}
+
+.chip{border:2px solid var(--outline); background:var(--surface); border-radius:999px; padding:3px 14px; cursor:pointer; font-size:.88rem}
+.chip[aria-pressed="true"]{background:var(--primary); color:var(--on)}
+.seg{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0}
+.chart{width:100%; height:auto; display:block}
+.chart .bar-lbl{fill:var(--muted); font-size:11px; text-anchor:middle}
+.chart .val{fill:var(--ink); font-size:12px; font-weight:700; text-anchor:middle}
+.chart .base{stroke:var(--outline); stroke-width:2}
+.chart .bar{stroke:var(--outline); stroke-width:2}
+.chart .wline{fill:none; stroke:var(--outline); stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
+.chart .wdot{fill:var(--tan); stroke:var(--outline); stroke-width:2.5}
+.chart .grid{stroke:var(--line); stroke-width:1.5; stroke-dasharray:3 5}
+.chart .ylbl{fill:var(--muted); font-size:10px; text-anchor:end}
+.note{color:var(--muted); font-size:.85rem; font-weight:500}
+
+.big-add{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+  background:var(--primary); color:var(--on); border:2.5px solid var(--outline); border-radius:18px;
+  padding:13px 12px; font-size:1.05rem; cursor:pointer; box-shadow:0 5px 0 var(--outline);
+  transition:transform .08s ease, box-shadow .08s ease; margin:10px 0 14px;
+}
+.big-add:active{transform:translateY(4px); box-shadow:0 1px 0 var(--outline)}
+.big-add .pl{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--surface); border:2px solid var(--outline); font-size:1.2rem; line-height:1; color:var(--ink)}
+.big-add.sub{background:var(--surface); color:var(--ink); font-size:.95rem; padding:10px}
+.big-add.sub .pl{background:var(--pee); color:var(--on)}
+
+.wt-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:6px}
+.wt-now{font-size:2.2rem; line-height:1.2}
+.wt-now small{font-size:1rem; margin-left:3px}
+.wt-diff{color:var(--muted); font-size:.85rem}
+
+.rem{list-style:none; margin:4px 0 0; padding:0}
+.rem li{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:2px dotted var(--line)}
+.rem input[type=time]{font:inherit; font-size:1.15rem; color:var(--ink); background:var(--surface); border:2px solid var(--outline); border-radius:12px; padding:4px 8px}
+.rem .del{margin-left:auto; background:none; border:0; color:var(--muted); cursor:pointer; padding:6px; text-decoration:underline}
+.switch{position:relative; width:50px; height:30px; flex:none}
+.switch input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; z-index:1}
+.switch span{position:absolute; inset:0; background:var(--line); border:2px solid var(--outline); border-radius:999px; transition:background .15s}
+.switch span::after{content:""; position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%; background:var(--surface); border:2px solid var(--outline); transition:transform .15s}
+.switch input:checked+span{background:var(--meal)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.opt{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 14px; font-size:.92rem}
+.preview{background:var(--chat); border-radius:18px; padding:14px; border:2.5px solid var(--outline)}
+.preview .from{font-size:.8rem; color:#fff; margin-bottom:4px}
+.preview .bubble{background:var(--bubble); color:var(--ink); border-radius:4px 16px 16px 16px; padding:10px 12px; max-width:88%; font-size:.92rem; font-weight:500}
+.warn{background:var(--pee); color:var(--on); border:2px solid var(--outline); border-radius:14px; padding:8px 12px; font-size:.85rem; margin:8px 0}
+
+footer{margin-top:26px; text-align:center; font-size:.8rem; color:var(--muted); font-weight:500}
+
+.toast{position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,160%); background:var(--surface); color:var(--ink); border:2.5px solid var(--outline); box-shadow:0 4px 0 var(--outline); border-radius:18px; padding:10px 10px 10px 16px; display:flex; align-items:center; gap:12px; transition:transform .22s ease; max-width:calc(100% - 32px); z-index:20}
+.toast.show{transform:translate(-50%,0)}
+.toast button{background:var(--pee); color:var(--on); border:2px solid var(--outline); border-radius:12px; padding:4px 10px; cursor:pointer}
+
+dialog{border:2.5px solid var(--outline); box-shadow:0 5px 0 var(--outline); border-radius:24px; padding:20px; background:var(--surface); color:var(--ink); width:min(340px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(20,22,28,.45)}
+dialog h3{font-size:1.1rem; margin:0 0 8px}
+dialog label.note{display:block; margin-top:10px}
+dialog input{font:inherit; font-size:1.15rem; width:100%; padding:8px 10px; border:2px solid var(--outline); border-radius:12px; background:var(--bg); color:var(--ink)}
+.dlg-actions{display:flex; gap:8px; margin-top:18px}
+.dlg-actions button{flex:1; border-radius:14px; padding:10px; cursor:pointer; border:2px solid var(--outline); background:var(--surface)}
+.dlg-actions .primary{background:var(--primary); color:var(--on); box-shadow:0 3px 0 var(--outline)}
+.dlg-actions .danger{color:#D2453D}
+
+.boot{position:fixed; inset:0; display:grid; place-items:center; background:var(--bg); z-index:30; padding:24px; text-align:center}
+.boot .dog{width:140px; animation:bob 1.2s ease-in-out infinite}
+.boot p{margin:14px 0 0; font-size:1rem}
+.boot button{margin-top:16px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+</style>
+</head>
+<body>
+<template id="dogTpl">
+  <svg class="dog" viewBox="0 0 124 64" aria-hidden="true">
+    <ellipse cx="58" cy="60" rx="42" ry="3" fill="var(--outline)" opacity=".15"/>
+    <path d="M24 32 Q12 26 9 11" fill="none" stroke="var(--outline)" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M24 32 Q12 26 9 11" fill="none" stroke="var(--dog)" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="27" y="40" width="10" height="17" rx="5" fill="var(--tan)" stroke="var(--outline)" stroke-width="2.5"/>
+    <rect x="41" y="40" width="10" height="17" rx="5" fill="var(--tan)" stroke="var(--outline)" stroke-width="2.5"/>
+    <rect x="71" y="40" width="10" height="17" rx="5" fill="var(--tan)" stroke="var(--outline)" stroke-width="2.5"/>
+    <rect x="83" y="40" width="10" height="17" rx="5" fill="var(--tan)" stroke="var(--outline)" stroke-width="2.5"/>
+    <rect x="20" y="25" width="76" height="25" rx="12.5" fill="var(--dog)" stroke="var(--outline)" stroke-width="2.5"/>
+    <ellipse cx="97" cy="24" rx="13" ry="12" fill="var(--dog)" stroke="var(--outline)" stroke-width="2.5"/>
+    <path d="M101 20 Q117 20 118 29 Q117 36 104 35 Z" fill="var(--tan)" stroke="var(--outline)" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="117" cy="28" r="3" fill="var(--outline)"/>
+    <ellipse cx="90" cy="31" rx="6" ry="10.5" transform="rotate(14 90 31)" fill="var(--dog-dark)" stroke="var(--outline)" stroke-width="2.5"/>
+    <circle cx="100" cy="19" r="2.2" fill="var(--outline)"/>
+    <circle cx="99" cy="13.8" r="1.8" fill="var(--tan)"/>
+    <ellipse cx="105" cy="31" rx="2.6" ry="1.6" fill="#FF9AA8"/>
+  </svg>
+</template>
+
+<div class="boot" id="boot">
+  <div>
+    <span id="bootDog"></span>
+    <p id="bootMsg">読み込み中…</p>
+    <button class="big-add sub pop" id="bootRetry" hidden>もう一度読み込む</button>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <span id="headDog"></span>
+    <button class="dogname pop" id="dogBtn" aria-label="名前を変更"><span id="dogName"></span><small>✎</small></button>
+    <span class="hright"><span id="todayLbl"></span><span class="sync" id="sync" hidden>保存中…</span></span>
+  </header>
+
+  <div class="card hero">
+    <svg class="dial" id="dial" viewBox="0 0 320 320" role="img" aria-label="今日の記録の時計"></svg>
+    <div class="lasts" id="lasts"></div>
+  </div>
+
+  <h2 class="sec pop">タップして記録</h2>
+  <div class="me" id="me"></div>
+  <div class="rec" id="rec"></div>
+
+  <div class="tabs pop" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="today">今日</button>
+    <button role="tab" aria-selected="false" data-tab="week">1週間</button>
+    <button role="tab" aria-selected="false" data-tab="weight">体重</button>
+    <button role="tab" aria-selected="false" data-tab="remind">通知</button>
+  </div>
+
+  <section class="card panel" data-panel="today"><ul class="tl" id="tl"></ul></section>
+
+  <section class="card panel" data-panel="week" hidden>
+    <div class="seg" id="seg"></div>
+    <svg class="chart" id="chart" viewBox="0 0 340 180" role="img"></svg>
+    <p class="note" id="avg"></p>
+  </section>
+
+  <section class="card panel" data-panel="weight" hidden>
+    <button class="big-add pop" id="addWt"><span class="pl" aria-hidden="true">＋</span>体重を入力する</button>
+    <div class="wt-head"><span class="wt-now pop" id="wtNow"></span><span class="wt-diff" id="wtDiff"></span></div>
+    <svg class="chart" id="wchart" viewBox="0 0 340 190" role="img" aria-label="体重の推移"></svg>
+    <ul class="tl" id="wtl"></ul>
+  </section>
+
+  <section class="card panel" data-panel="remind" hidden>
+    <p class="note">ごはんの時間になると、家族のLINEグループにお知らせします。</p>
+    <p class="warn" id="groupWarn" hidden>まだ家族のLINEグループにボットが招待されていないため、通知は届きません。</p>
+    <ul class="rem" id="rem"></ul>
+    <button class="big-add sub pop" id="addRem"><span class="pl" aria-hidden="true">＋</span>通知の時刻を追加</button>
+    <div class="opt">
+      <span>2時間以内にごはんの記録があれば送らない</span>
+      <label class="switch"><input type="checkbox" id="skip"><span></span></label>
+    </div>
+    <div class="preview">
+      <div class="from">LINEに届くメッセージ</div>
+      <div class="bubble" id="pv"></div>
+    </div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="undo">取り消す</button></div>
+
+<dialog id="editDlg">
+  <h3 class="pop" id="editTitle">記録を編集</h3>
+  <label class="note" for="editTime">時刻</label>
+  <input type="time" id="editTime">
+  <div class="dlg-actions">
+    <button class="danger" id="editDel">削除</button>
+    <button id="editCancel">閉じる</button>
+    <button class="primary" id="editSave">保存</button>
+  </div>
+</dialog>
+
+<dialog id="wtDlg">
+  <h3 class="pop" id="wtTitle">体重を入力</h3>
+  <label class="note" for="wtDate">測った日</label>
+  <input type="date" id="wtDate">
+  <label class="note" for="wtKg">体重（kg）</label>
+  <input type="number" id="wtKg" step="0.1" min="0.1" inputmode="decimal" placeholder="例：5.4">
+  <label class="note" for="wtMemo">メモ（どこで測ったかなど）</label>
+  <input type="text" id="wtMemo" maxlength="20" placeholder="例：トリミング">
+  <p class="note" id="wtErr" hidden style="color:#D2453D;margin:8px 0 0">測った日と体重（数字）を入力してください。</p>
+  <div class="dlg-actions">
+    <button class="danger" id="wtDel">削除</button>
+    <button id="wtCancel">閉じる</button>
+    <button class="primary" id="wtSave">保存</button>
+  </div>
+</dialog>
+
+<dialog id="nameDlg">
+  <h3 class="pop">ワンちゃんの名前</h3>
+  <input type="text" id="nameInput" maxlength="12">
+  <div class="dlg-actions">
+    <button id="nameCancel">閉じる</button>
+    <button class="primary" id="nameSave">保存</button>
+  </div>
+</dialog>
+
+<script>
+/* ===== 設定（ここだけ書き換えれば別の環境でも使えます） ===== */
+const CONFIG = {
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbxdWXw7Sv3bmDfAJATZsqep7Ro3si0dWFs-icOQW05EVWZ8Ing_5vMnNz5kLQYCdjOF/exec',
+  LIFF_ID: '2012832329-iy1Ny3mx'
+};
+
+const TYPES={
+  meal:{label:'ごはん',em:'🍚',c:'--meal'},
+  water:{label:'お水',em:'💧',c:'--water'},
+  pee:{label:'おしっこ',em:'🟡',c:'--pee'},
+  poo:{label:'うんち',em:'💩',c:'--poo'}
+};
+const ORDER=['meal','water','pee','poo'];
+const R={meal:144,water:131,pee:118,poo:105};
+const WD=['日','月','火','水','木','金','土'];
+let state={records:[],weights:[],settings:{dog:'',reminders:[],skipIfDone:true},me:{name:'',picture:''},groupReady:true};
+let weekType='pee', editing=null, wEditing=null, busy=0, ready=false;
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const startOfDay=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const col=k=>`var(${TYPES[k].c})`;
+const dateStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const md=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}`};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avatar=(name,pic)=>`<span class="av" aria-hidden="true">${pic?`<img src="${esc(pic)}" alt="" loading="lazy">`:esc([...(name||'?')][0])}</span>`;
+
+['bootDog','headDog'].forEach(id=>$(id).appendChild($('dogTpl').content.cloneNode(true)));
+
+/* ===== サーバーとのやりとり ===== */
+async function api(action, extra){
+  const body=Object.assign({action, idToken:liff.getIDToken()}, extra||{});
+  const res=await fetch(CONFIG.GAS_URL,{method:'POST',body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!data.ok){const e=new Error(data.error||'error');e.code=data.error;throw e}
+  state.records=data.records||[]; state.weights=data.weights||[];
+  state.settings=data.settings||state.settings; state.groupReady=!!data.groupReady;
+  if(data.me)state.me=data.me;
+  return data;
+}
+function setBusy(d){busy+=d;$('sync').hidden=busy<=0}
+async function run(action, extra, failMsg){
+  setBusy(1);
+  try{await api(action,extra);render();return true}
+  catch(e){handleErr(e,failMsg);return false}
+  finally{setBusy(-1)}
+}
+function handleErr(e,failMsg){
+  console.error(e);
+  if(e.code==='auth'){reauth();return}
+  if(e.code==='not_member'){block('この記録画面は、家族のLINEグループのメンバーだけが使えます。');return}
+  toast(failMsg||'うまく保存できませんでした。電波のよいところでもう一度お試しください。');
+  api('load').then(render).catch(()=>{});
+}
+function reauth(){
+  if(sessionStorage.getItem('wk-reauth')){block('ログインの確認ができませんでした。LINEから開き直してください。',true);return}
+  try{sessionStorage.setItem('wk-reauth','1')}catch(e){}
+  if(liff.isInClient())location.reload();else{liff.logout();liff.login({redirectUri:location.href})}
+}
+function block(msg,retry){
+  $('boot').hidden=false; $('bootMsg').textContent=msg; $('bootRetry').hidden=!retry;
+}
+async function refresh(){
+  if(!ready||busy||document.visibilityState!=='visible'||document.querySelector('dialog[open]'))return;
+  try{await api('load');render()}catch(e){}
+}
+
+/* ===== 画面を描く ===== */
+function todays(){
+  const s=startOfDay(new Date()).getTime(), e=s+864e5;
+  return state.records.filter(r=>r.t>=s&&r.t<e).sort((a,b)=>b.t-a.t);
+}
+function last(types){return state.records.filter(r=>types.includes(r.type)&&r.t<=Date.now()).sort((a,b)=>b.t-a.t)[0]}
+function ago(t){const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return {h:Math.floor(m/60),m:m%60}}
+
+function renderHeader(){
+  $('dogName').textContent=state.settings.dog||'わんこ';
+  document.title=(state.settings.dog||'わんこ')+'の記録';
+  const d=new Date();
+  $('todayLbl').textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+  $('me').innerHTML=`${avatar(state.me.name,state.me.picture)}<span>${esc(state.me.name)}として記録します（今の時刻で記録されます）</span>`;
+  $('foot').textContent=`${state.me.name||''}でログイン中`;
+}
+function pt(min,r){const a=min/1440*Math.PI*2-Math.PI/2;return [160+r*Math.cos(a),160+r*Math.sin(a)]}
+function renderDial(){
+  let s='';
+  ORDER.forEach(k=>{s+=`<circle class="track" cx="160" cy="160" r="${R[k]}"/>`});
+  [[0,'0'],[360,'6'],[720,'12'],[1080,'18']].forEach(([m,l])=>{const[x,y]=pt(m,90);s+=`<text class="hour" x="${x}" y="${y}">${l}</text>`});
+  const now=new Date(), nm=now.getHours()*60+now.getMinutes();
+  const [x1,y1]=pt(nm,98),[x2,y2]=pt(nm,154);
+  s+=`<line class="hand" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  todays().forEach(r=>{
+    if(!TYPES[r.type])return;
+    const d=new Date(r.t),[x,y]=pt(d.getHours()*60+d.getMinutes(),R[r.type]);
+    s+=`<circle class="dot" cx="${x}" cy="${y}" r="6" fill="${col(r.type)}"><title>${hm(r.t)} ${TYPES[r.type].label}</title></circle>`;
+  });
+  const lt=last(['pee','poo']);
+  s+=`<text class="lbl" x="160" y="130">最後のトイレから</text>`;
+  if(lt){
+    const a=ago(lt.t);
+    const parts=a.h>0?`<tspan class="big">${a.h}</tspan><tspan class="unit">時間</tspan><tspan class="big" dx="4">${a.m}</tspan><tspan class="unit">分</tspan>`:`<tspan class="big">${a.m}</tspan><tspan class="unit">分</tspan>`;
+    s+=`<text x="160" y="178" text-anchor="middle">${parts}</text>`;
+    s+=`<text class="sub" x="160" y="204">${TYPES[lt.type].label} ${hm(lt.t)}（${esc(lt.by)}）</text>`;
+  }else s+=`<text class="sub" x="160" y="172">まだ記録がありません</text>`;
+  $('dial').innerHTML=s;
+  const lm=last(['meal']), lw=last(['water']), t0=startOfDay(new Date()).getTime();
+  const f=(r,k)=>`<span><i class="sw" style="background:${col(k)}"></i>${TYPES[k].label} ${r?hm(r.t)+(r.t<t0?'（昨日以前）':''):'記録なし'}</span>`;
+  $('lasts').innerHTML=f(lm,'meal')+f(lw,'water');
+}
+function renderRec(){
+  $('rec').innerHTML=ORDER.map(k=>`<button data-k="${k}" style="--c:${col(k)}" aria-label="${TYPES[k].label}を記録"><span class="em" aria-hidden="true">${TYPES[k].em}</span><span class="pop">${TYPES[k].label}</span></button>`).join('');
+}
+function renderTimeline(){
+  const list=todays().filter(r=>TYPES[r.type]);
+  if(!list.length){$('tl').innerHTML='<li class="empty">今日の記録はまだありません。上のボタンをタップすると記録できます。</li>';return}
+  $('tl').innerHTML=list.map(r=>`<li><button data-id="${esc(r.id)}" aria-label="${hm(r.t)} ${TYPES[r.type].label}を編集"><time>${hm(r.t)}</time><span class="what"><i class="sw" style="background:${col(r.type)}"></i>${TYPES[r.type].label}</span><span class="by">${avatar(r.by,r.pic)}${esc(r.by)}</span></button></li>`).join('');
+}
+function renderWeek(){
+  $('seg').innerHTML=ORDER.map(k=>`<button class="chip" aria-pressed="${k===weekType}" data-w="${k}">${TYPES[k].label}</button>`).join('');
+  const today=startOfDay(new Date()), days=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push(d)}
+  const counts=days.map(d=>{const s=d.getTime(),e=s+864e5;return state.records.filter(r=>r.type===weekType&&r.t>=s&&r.t<e).length});
+  const max=Math.max(4,...counts), W=340, top=24, bottom=146, bw=28, gap=(W-20-bw*7)/6;
+  let s='';
+  counts.forEach((c,i)=>{
+    const x=10+i*(bw+gap), h=(bottom-top)*c/max, y=bottom-h, d=days[i];
+    if(c>0)s+=`<rect class="bar" x="${x}" y="${y}" width="${bw}" height="${h+6}" rx="9" fill="${col(weekType)}"/>`;
+    s+=`<text class="val" x="${x+bw/2}" y="${y-7}">${c}</text>`;
+    s+=`<text class="bar-lbl" x="${x+bw/2}" y="${bottom+18}">${i===6?'今日':WD[d.getDay()]}</text>`;
+    s+=`<text class="bar-lbl" x="${x+bw/2}" y="${bottom+32}">${d.getMonth()+1}/${d.getDate()}</text>`;
+  });
+  s+=`<line class="base" x1="6" x2="${W-6}" y1="${bottom}" y2="${bottom}"/>`;
+  $('chart').innerHTML=s;
+  $('chart').setAttribute('aria-label',`${TYPES[weekType].label}の1週間の回数`);
+  const avg=counts.slice(0,6).reduce((a,b)=>a+b,0)/6;
+  $('avg').textContent=`${TYPES[weekType].label}は昨日までの6日間で平均 1日${avg.toFixed(1)}回です。`;
+}
+function renderWeight(){
+  const ws=[...state.weights].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  if(!ws.length){
+    $('wtNow').textContent='';$('wtDiff').textContent='';$('wchart').innerHTML='';
+    $('wtl').innerHTML='<li class="empty">体重の記録はまだありません。トリミングで測ったら、上のボタンから入力してください。</li>';return;
+  }
+  const lw=ws[ws.length-1], pv=ws[ws.length-2];
+  $('wtNow').innerHTML=`${lw.kg.toFixed(1)}<small>kg</small>`;
+  if(pv){const d=Math.round((lw.kg-pv.kg)*10)/10;$('wtDiff').textContent=`${md(lw.date)}測定、前回（${md(pv.date)}）から${d>0?'+':''}${d.toFixed(1)}kg`}
+  else $('wtDiff').textContent=`${md(lw.date)}測定`;
+  const pts=ws.slice(-10), ks=pts.map(w=>w.kg);
+  const lo=Math.min(...ks)-0.3, hi=Math.max(...ks)+0.3, top=26, bottom=150, L=50, Rx=322;
+  const X=i=>pts.length===1?(L+Rx)/2:L+(Rx-L)*i/(pts.length-1);
+  const Y=k=>bottom-(bottom-top)*(k-lo)/(hi-lo);
+  let s='';
+  [lo,(lo+hi)/2,hi].forEach(v=>{const y=Y(v);s+=`<line class="grid" x1="${L-8}" x2="${Rx+8}" y1="${y}" y2="${y}"/><text class="ylbl" x="${L-12}" y="${y+3}">${v.toFixed(1)}</text>`});
+  if(pts.length>1)s+=`<polyline class="wline" points="${pts.map((w,i)=>X(i)+','+Y(w.kg)).join(' ')}"/>`;
+  pts.forEach((w,i)=>{
+    s+=`<circle class="wdot" cx="${X(i)}" cy="${Y(w.kg)}" r="6"><title>${md(w.date)} ${w.kg.toFixed(1)}kg ${esc(w.memo)}</title></circle>`;
+    s+=`<text class="val" x="${X(i)}" y="${Y(w.kg)-12}">${w.kg.toFixed(1)}</text>`;
+    s+=`<text class="bar-lbl" x="${X(i)}" y="${bottom+24}">${md(w.date)}</text>`;
+  });
+  $('wchart').innerHTML=s;
+  $('wtl').innerHTML=[...ws].reverse().map(w=>`<li><button data-wid="${esc(w.id)}" aria-label="${md(w.date)}の体重を編集"><time>${md(w.date)}</time><span class="what">${w.kg.toFixed(1)}kg</span><span class="by">${esc(w.memo)}</span></button></li>`).join('');
+}
+function renderReminders(){
+  const rs=state.settings.reminders||[];
+  $('rem').innerHTML=rs.map((r,i)=>`<li><input type="time" value="${esc(r.time)}" data-i="${i}" aria-label="通知時刻"><label class="switch"><input type="checkbox" data-t="${i}" ${r.on?'checked':''} aria-label="${esc(r.time)}の通知"><span></span></label><button class="del" data-d="${i}" aria-label="${esc(r.time)}の通知を削除">削除</button></li>`).join('')||'<li class="note">通知はまだありません。</li>';
+  $('skip').checked=!!state.settings.skipIfDone;
+  $('groupWarn').hidden=state.groupReady;
+  const next=rs.filter(r=>r.on).map(r=>r.time).sort()[0]||'18:00';
+  $('pv').innerHTML=`🐶 ${esc(state.settings.dog)}のごはんの時間です（${next}）<br>あげたら下の「ごはんあげた」を押してください。`;
+}
+function render(){renderHeader();renderDial();renderTimeline();renderWeek();renderWeight();if(!document.activeElement||!document.activeElement.closest('#rem'))renderReminders()}
+
+/* ===== お知らせ表示 ===== */
+let toastTimer;
+function toast(msg,undo){
+  $('toastMsg').textContent=msg;
+  $('undo').hidden=!undo;
+  $('undo').onclick=()=>{hideToast();undo()};
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,4500);
+}
+function hideToast(){$('toast').classList.remove('show')}
+
+/* ===== 操作 ===== */
+$('rec').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const type=b.dataset.k, now=Date.now();
+  state.records.push({id:'tmp'+now,type,t:now,by:state.me.name,pic:state.me.picture});
+  render();
+  toast(`${TYPES[type].label}を記録しました ${hm(now)}`,async()=>{
+    const mine=state.records.filter(r=>r.type===type&&r.by===state.me.name&&Math.abs(r.t-now)<120000&&!String(r.id).startsWith('tmp')).sort((a,b)=>b.t-a.t)[0];
+    if(mine)await run('deleteRecord',{id:mine.id},'取り消せませんでした。今日の履歴から削除してください。');
+    else toast('まだ保存中です。少し待ってから今日の履歴で削除してください。');
+  });
+  await run('record',{type});
+});
+
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab);
+});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;weekType=b.dataset.w;renderWeek()});
+
+$('tl').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;
+  editing=state.records.find(r=>String(r.id)===b.dataset.id);if(!editing||String(editing.id).startsWith('tmp'))return;
+  $('editTitle').textContent=`${TYPES[editing.type].label}の記録を編集`;
+  $('editTime').value=hm(editing.t);
+  $('editDlg').showModal();
+});
+$('editCancel').onclick=()=>$('editDlg').close();
+$('editSave').onclick=async()=>{
+  const v=$('editTime').value; $('editDlg').close();
+  if(!editing||!v)return;
+  const d=new Date(editing.t);const[h,m]=v.split(':');d.setHours(+h,+m);
+  editing.t=d.getTime();render();
+  if(await run('updateRecord',{id:editing.id,t:d.getTime()}))toast('時刻を変更しました');
+};
+$('editDel').onclick=async()=>{
+  $('editDlg').close(); if(!editing)return;
+  const r=editing;
+  state.records=state.records.filter(x=>x.id!==r.id);render();
+  if(await run('deleteRecord',{id:r.id}))toast(`${TYPES[r.type].label}の記録を削除しました`);
+};
+
+$('dogBtn').onclick=()=>{$('nameInput').value=state.settings.dog||'';$('nameDlg').showModal()};
+$('nameCancel').onclick=()=>$('nameDlg').close();
+$('nameSave').onclick=async()=>{
+  const v=$('nameInput').value.trim(); $('nameDlg').close();
+  if(!v)return;
+  state.settings.dog=v; render();
+  if(await run('saveSettings',{settings:state.settings}))toast('名前を変更しました');
+};
+
+function openWt(w){
+  wEditing=w||null;
+  $('wtTitle').textContent=w?'体重を編集':'体重を入力';
+  $('wtDate').value=w?w.date:dateStr(new Date());
+  $('wtKg').value=w?w.kg:'';
+  $('wtMemo').value=w?(w.memo||''):'トリミング';
+  $('wtDel').hidden=!w;$('wtErr').hidden=true;
+  $('wtDlg').showModal();
+}
+$('addWt').onclick=()=>openWt();
+$('wtl').addEventListener('click',e=>{const b=e.target.closest('button[data-wid]');if(!b)return;openWt(state.weights.find(w=>String(w.id)===b.dataset.wid))});
+$('wtCancel').onclick=()=>$('wtDlg').close();
+$('wtSave').onclick=async()=>{
+  const kg=Math.round(parseFloat($('wtKg').value)*10)/10, date=$('wtDate').value, memo=$('wtMemo').value.trim();
+  if(!(kg>0)||!date){$('wtErr').hidden=false;return}
+  $('wtDlg').close();
+  const payload={date,kg,memo}; if(wEditing)payload.id=wEditing.id;
+  if(await run('saveWeight',payload))toast(`体重 ${kg.toFixed(1)}kg を保存しました`);
+};
+$('wtDel').onclick=async()=>{
+  $('wtDlg').close(); if(!wEditing)return;
+  const w=wEditing;
+  if(await run('deleteWeight',{id:w.id}))toast(`${md(w.date)}の体重を削除しました`);
+};
+
+let remTimer;
+function saveRemindersSoon(){
+  clearTimeout(remTimer);
+  remTimer=setTimeout(async()=>{if(await run('saveSettings',{settings:state.settings}))toast('通知の設定を保存しました')},800);
+}
+$('rem').addEventListener('change',e=>{
+  const t=e.target, rs=state.settings.reminders;
+  if(t.dataset.i!==undefined&&t.value)rs[+t.dataset.i].time=t.value;
+  if(t.dataset.t!==undefined)rs[+t.dataset.t].on=t.checked;
+  saveRemindersSoon();
+});
+$('rem').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  state.settings.reminders.splice(+b.dataset.d,1);renderReminders();saveRemindersSoon();
+});
+$('addRem').onclick=()=>{
+  if((state.settings.reminders||[]).length>=6){toast('通知は6つまでです');return}
+  state.settings.reminders.push({time:'12:00',on:true});renderReminders();saveRemindersSoon();
+};
+$('skip').onchange=e=>{state.settings.skipIfDone=e.target.checked;saveRemindersSoon()};
+$('bootRetry').onclick=()=>{try{sessionStorage.removeItem('wk-reauth')}catch(e){}location.reload()};
+
+/* ===== 起動 ===== */
+(async function boot(){
+  renderRec();
+  try{
+    await liff.init({liffId:CONFIG.LIFF_ID, withLoginOnExternalBrowser:true});
+    if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
+    const p=liff.getDecodedIDToken();
+    if(p)state.me={name:p.name||'',picture:p.picture||''};
+    await api('load');
+    try{sessionStorage.removeItem('wk-reauth')}catch(e){}
+    ready=true; render(); $('boot').hidden=true;
+  }catch(e){
+    if(e.code==='auth'){reauth();return}
+    if(e.code==='not_member'){block('この記録画面は、家族のLINEグループのメンバーだけが使えます。');return}
+    console.error(e);
+    block('読み込めませんでした。電波のよいところでもう一度お試しください。',true);
+  }
+})();
+setInterval(()=>{if(ready)renderDial()},30000);
+setInterval(refresh,60000);
+document.addEventListener('visibilitychange',refresh);
+</script>
+</body>
+</html>
